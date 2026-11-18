@@ -14,7 +14,7 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF.parse!('199x').humanize).to eq('anni 1990')
     end
 
-    it 'returns a humanized BC decade string' do
+    it 'returns a humanized BC decade string', :edtf4_or_earlier do
       expect(EDTF::Decade.new(-10).humanize).to eq('anni 10 a. C.')
     end
   end
@@ -23,6 +23,10 @@ RSpec.describe Edtf::Humanize do
     it 'returns a humanized century string' do
       expect(EDTF.parse!('19xx').humanize).to eq('XX secolo')
     end
+
+    it 'returns a humanized century string as edtf 5 reads it', :edtf5 do
+      expect(EDTF.parse!('19XX').humanize).to eq('XX secolo')
+    end
   end
 
   context 'with an interval' do
@@ -30,12 +34,18 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF.parse!('1970/1980').humanize).to eq('1970 - 1980')
     end
 
+    # edtf 5 reads 197X and 19XX as a decade and a century unless told
+    # otherwise; edtf 3 and 4 ignore the option
     it 'returns a humanized interval string with unspecified decades' do
-      expect(EDTF.parse!('198X/199X').humanize).to eq('anni 1980 (anno sconosciuto) - anni 1990 (anno sconosciuto)')
+      expect(EDTF.parse!('198X/199X', centuries: false).humanize).to(
+        eq('anni 1980 (anno sconosciuto) - anni 1990 (anno sconosciuto)')
+      )
     end
 
     it 'returns a humanized interval string with unspecified centuries' do
-      expect(EDTF.parse!('19XX/20XX').humanize).to eq('XX secolo (anno sconosciuto) - XXI secolo (anno sconosciuto)')
+      expect(EDTF.parse!('19XX/20XX', centuries: false).humanize).to(
+        eq('XX secolo (anno sconosciuto) - XXI secolo (anno sconosciuto)')
+      )
     end
   end
 
@@ -78,15 +88,19 @@ RSpec.describe Edtf::Humanize do
 
   context 'with an unspecified year iso date' do
     it 'returns a humanized unspecified year ISO date string' do
-      expect(EDTF.parse!('197X').humanize).to eq('anni 1970 (anno sconosciuto)')
+      expect(EDTF.parse!('197X', centuries: false).humanize).to eq('anni 1970 (anno sconosciuto)')
     end
 
     it 'returns a humanized unspecified year in a century string' do
-      expect(EDTF.parse!('19XX').humanize).to eq('XX secolo (anno sconosciuto)')
+      expect(EDTF.parse!('19XX', centuries: false).humanize).to eq('XX secolo (anno sconosciuto)')
     end
 
     it 'returns a humanized unspecified year string with month precision' do
       expect(EDTF.parse!('198X-05').humanize).to eq('maggio anni 1980 (anno sconosciuto)')
+    end
+
+    it 'returns a humanized unspecified year string for negative years' do
+      expect(EDTF.parse!('-01XX').humanize).to eq('II secolo a. C. (anno sconosciuto)')
     end
   end
 
@@ -111,6 +125,10 @@ RSpec.describe Edtf::Humanize do
 
     it 'returns a humanized uncertain and approximate season string' do
       expect(EDTF.parse!('1975-22?~').humanize).to eq('circa estate 1975 ?')
+    end
+
+    it 'returns the months of a quarter', :edtf5 do
+      expect(EDTF.parse!('2001-33').humanize).to eq('gennaio 2001 - marzo 2001')
     end
   end
 
