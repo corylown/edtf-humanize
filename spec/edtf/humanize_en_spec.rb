@@ -18,14 +18,14 @@ RSpec.describe Edtf::Humanize do
 
     it 'is not a public method on humanizable objects' do
       %w[1975-07-01 1975-22 1970/1980 [1667,1668] XXXX 197x 19xx].each do |edtf|
-        expect(Date.edtf(edtf)).not_to respond_to(:language_strategy)
+        expect(EDTF.parse!(edtf)).not_to respond_to(:language_strategy)
       end
     end
   end
 
   context 'with a decade' do
     it 'returns a humanized decade string' do
-      expect(Date.edtf('199x').humanize).to eq('1990s')
+      expect(EDTF.parse!('199x').humanize).to eq('1990s')
     end
 
     it 'returns a humanized BC decade string' do
@@ -35,11 +35,11 @@ RSpec.describe Edtf::Humanize do
 
   context 'with a century' do
     it 'returns a humanized century string' do
-      expect(Date.edtf('19xx').humanize).to eq('20th century')
+      expect(EDTF.parse!('19xx').humanize).to eq('20th century')
     end
 
     it 'returns a humanized first century string' do
-      expect(Date.edtf('00xx').humanize).to eq('1st century')
+      expect(EDTF.parse!('00xx').humanize).to eq('1st century')
     end
 
     it 'returns a humanized 11th century string' do
@@ -47,7 +47,7 @@ RSpec.describe Edtf::Humanize do
     end
 
     it 'returns a humanized 21st century string' do
-      expect(Date.edtf('20xx').humanize).to eq('21st century')
+      expect(EDTF.parse!('20xx').humanize).to eq('21st century')
     end
 
     it 'returns a humanized BC century string' do
@@ -63,11 +63,11 @@ RSpec.describe Edtf::Humanize do
     end
 
     it 'returns a humanized decade string' do
-      expect(Date.edtf('199x').humanize).to eq('1990s')
+      expect(EDTF.parse!('199x').humanize).to eq('1990s')
     end
 
     it 'returns a humanized century string' do
-      expect(Date.edtf('19xx').humanize).to eq('1900s')
+      expect(EDTF.parse!('19xx').humanize).to eq('1900s')
     end
 
     it 'returns a humanized BC century string' do
@@ -75,199 +75,199 @@ RSpec.describe Edtf::Humanize do
     end
 
     it 'returns a humanized unspecified year string for negative decades' do
-      expect(Date.edtf('-001X').humanize).to eq('10s BCE (year unknown)')
+      expect(EDTF.parse!('-001X').humanize).to eq('10s BCE (year unknown)')
     end
 
     it 'returns a humanized unspecified year string for negative centuries' do
-      expect(Date.edtf('-01XX').humanize).to eq('100s BCE (year unknown)')
+      expect(EDTF.parse!('-01XX').humanize).to eq('100s BCE (year unknown)')
     end
   end
 
   context 'with an interval' do
     it 'returns a humanized interval string' do
-      expect(Date.edtf('1970/1980').humanize).to eq('1970 to 1980')
+      expect(EDTF.parse!('1970/1980').humanize).to eq('1970 to 1980')
     end
 
     it 'returns a humanized interval string with unspecified decades' do
-      expect(Date.edtf('198X/199X').humanize).to eq('1980s (year unknown) to 1990s (year unknown)')
+      expect(EDTF.parse!('198X/199X').humanize).to eq('1980s (year unknown) to 1990s (year unknown)')
     end
 
     it 'returns a humanized interval string with unspecified centuries' do
-      expect(Date.edtf('19XX/20XX').humanize).to eq('20th century (year unknown) to 21st century (year unknown)')
+      expect(EDTF.parse!('19XX/20XX').humanize).to eq('20th century (year unknown) to 21st century (year unknown)')
     end
 
     it 'returns a humanized interval string with unspecified a year and a decade' do
-      expect(Date.edtf('1985/199X').humanize).to eq('1985 to 1990s (year unknown)')
+      expect(EDTF.parse!('1985/199X').humanize).to eq('1985 to 1990s (year unknown)')
     end
   end
 
   context 'with an open interval' do
     it 'returns a humanized interval string' do
-      expect(Date.edtf('1970/open').humanize).to eq('since 1970')
+      expect(EDTF.parse!('1970/open').humanize).to eq('since 1970')
     end
   end
 
   context 'with an unknown interval start' do
     it 'returns a humanized interval string' do
-      expect(Date.edtf('unknown/1970').humanize).to eq('unknown date to 1970')
+      expect(EDTF.parse!('unknown/1970').humanize).to eq('unknown date to 1970')
     end
   end
 
   context 'with an unknown interval end' do
     it 'returns a humanized interval string' do
-      expect(Date.edtf('1970/unknown').humanize).to eq('1970 to unknown date')
+      expect(EDTF.parse!('1970/unknown').humanize).to eq('1970 to unknown date')
     end
   end
 
   context 'with an approximate interval'
   it 'returns a humanized approximate interval string' do
-    expect(Date.edtf('1970~/1980~').humanize).to(
+    expect(EDTF.parse!('1970~/1980~').humanize).to(
       eq('circa 1970 to circa 1980')
     )
   end
 
   context 'with an iso date' do
     it 'returns a humanized ISO date string' do
-      expect(Date.edtf('1975-07-01').humanize).to eq('July 1, 1975')
+      expect(EDTF.parse!('1975-07-01').humanize).to eq('July 1, 1975')
     end
   end
 
   context 'with an uncertain iso date' do
     it 'returns a humanized uncertain ISO date string' do
-      expect(Date.edtf('1975?').humanize).to eq('1975?')
+      expect(EDTF.parse!('1975?').humanize).to eq('1975?')
     end
   end
 
   context 'with an unspecified year iso date' do
     it 'returns a humanized unspecified year ISO date string' do
-      expect(Date.edtf('197X').humanize).to eq('1970s (year unknown)')
+      expect(EDTF.parse!('197X').humanize).to eq('1970s (year unknown)')
     end
 
     it 'returns a humanized unspecified year in a century string' do
-      expect(Date.edtf('19XX').humanize).to eq('20th century (year unknown)')
+      expect(EDTF.parse!('19XX').humanize).to eq('20th century (year unknown)')
     end
 
     it 'returns a humanized unspecified year string for legacy u syntax' do
-      expect(Date.edtf('197u').humanize).to eq('1970s (year unknown)')
+      expect(EDTF.parse!('197u').humanize).to eq('1970s (year unknown)')
     end
 
     it 'returns a humanized unspecified year string for year 0' do
-      expect(Date.edtf('00XX').humanize).to eq('1st century (year unknown)')
+      expect(EDTF.parse!('00XX').humanize).to eq('1st century (year unknown)')
     end
 
     it 'returns a humanized unspecified year string for years 100-999' do
-      expect(Date.edtf('01XX').humanize).to eq('2nd century (year unknown)')
+      expect(EDTF.parse!('01XX').humanize).to eq('2nd century (year unknown)')
     end
 
     it 'returns a humanized unspecified year string for negative years' do
-      expect(Date.edtf('-01XX').humanize).to eq('2nd century BCE (year unknown)')
+      expect(EDTF.parse!('-01XX').humanize).to eq('2nd century BCE (year unknown)')
     end
 
     it 'returns a humanized unspecified year string for negative decades' do
-      expect(Date.edtf('-001X').humanize).to eq('10s BCE (year unknown)')
+      expect(EDTF.parse!('-001X').humanize).to eq('10s BCE (year unknown)')
     end
 
     it 'returns a humanized unspecified year string with month precision' do
-      expect(Date.edtf('198X-05').humanize).to eq('May, 1980s (year unknown)')
+      expect(EDTF.parse!('198X-05').humanize).to eq('May, 1980s (year unknown)')
     end
 
     it 'returns a humanized unspecified year string with day precision' do
-      expect(Date.edtf('198X-05-03').humanize).to eq('May 3, 1980s (year unknown)')
+      expect(EDTF.parse!('198X-05-03').humanize).to eq('May 3, 1980s (year unknown)')
     end
 
     it 'returns a humanized unspecified year in a century string with month precision' do
-      expect(Date.edtf('00XX-05').humanize).to eq('May, 1st century (year unknown)')
+      expect(EDTF.parse!('00XX-05').humanize).to eq('May, 1st century (year unknown)')
     end
 
     it 'returns a humanized unspecified year string in a set' do
-      expect(Date.edtf('[198X,1990]').humanize).to eq('1980s (year unknown) or 1990')
+      expect(EDTF.parse!('[198X,1990]').humanize).to eq('1980s (year unknown) or 1990')
     end
   end
 
   context 'with an unspecified month or day' do
     it 'returns a humanized string with an unspecified month' do
-      expect(Date.edtf('1990-XX').humanize).to eq('1990 (month unknown)')
+      expect(EDTF.parse!('1990-XX').humanize).to eq('1990 (month unknown)')
     end
 
     it 'returns a humanized string with an unspecified day' do
-      expect(Date.edtf('1990-05-XX').humanize).to eq('May 1990 (day unknown)')
+      expect(EDTF.parse!('1990-05-XX').humanize).to eq('May 1990 (day unknown)')
     end
 
     it 'returns a humanized string with an unspecified month and day' do
-      expect(Date.edtf('1990-XX-XX').humanize).to eq('1990 (exact date unknown)')
+      expect(EDTF.parse!('1990-XX-XX').humanize).to eq('1990 (exact date unknown)')
     end
 
     # Known limitation: the known day (15) is dropped, because the day
     # formats need a month name. Rare in practice; revisit if real data
     # needs it.
     it 'returns a humanized string with an unspecified month with a known day' do
-      expect(Date.edtf('1990-XX-15').humanize).to eq('1990 (month unknown)')
+      expect(EDTF.parse!('1990-XX-15').humanize).to eq('1990 (month unknown)')
     end
 
     it 'returns a humanized string with an unspecified year and day' do
-      expect(Date.edtf('198X-05-XX').humanize).to eq('May, 1980s (exact date unknown)')
+      expect(EDTF.parse!('198X-05-XX').humanize).to eq('May, 1980s (exact date unknown)')
     end
 
     it 'returns a humanized string with an unspecified year, month and day' do
-      expect(Date.edtf('198X-XX-XX').humanize).to eq('1980s (exact date unknown)')
+      expect(EDTF.parse!('198X-XX-XX').humanize).to eq('1980s (exact date unknown)')
     end
 
     it 'returns a humanized string with an unspecified month in a set' do
-      expect(Date.edtf('[1990-XX,1991]').humanize).to eq('1990 (month unknown) or 1991')
+      expect(EDTF.parse!('[1990-XX,1991]').humanize).to eq('1990 (month unknown) or 1991')
     end
 
     it 'returns a humanized string with an unspecified month in an interval' do
-      expect(Date.edtf('1990-XX/1991').humanize).to eq('1990 (month unknown) to 1991')
+      expect(EDTF.parse!('1990-XX/1991').humanize).to eq('1990 (month unknown) to 1991')
     end
   end
 
   context 'with a season' do
     it 'returns a humanized season string' do
-      expect(Date.edtf('1975-22').humanize).to eq('summer 1975')
+      expect(EDTF.parse!('1975-22').humanize).to eq('summer 1975')
     end
 
     it 'returns a humanized approximate season string' do
-      expect(Date.edtf('1975-22~').humanize).to eq('circa summer 1975')
+      expect(EDTF.parse!('1975-22~').humanize).to eq('circa summer 1975')
     end
 
     it 'returns a humanized uncertain and approximate season string' do
-      expect(Date.edtf('1975-22?~').humanize).to eq('circa summer 1975?')
+      expect(EDTF.parse!('1975-22?~').humanize).to eq('circa summer 1975?')
     end
   end
 
   context 'with a set' do
     it 'returns a humanized exclusive set string' do
-      expect(Date.edtf('[1980, 1981, 1983]').humanize).to(
+      expect(EDTF.parse!('[1980, 1981, 1983]').humanize).to(
         eq('1980, 1981 or 1983')
       )
     end
 
     it 'returns a humanized inclusive set string' do
-      expect(Date.edtf('{1980, 1981, 1983}').humanize).to(
+      expect(EDTF.parse!('{1980, 1981, 1983}').humanize).to(
         eq('1980, 1981 and 1983')
       )
     end
 
     it 'returns a humanized open (before) exclusive set string' do
-      expect(Date.edtf('[..1980]').humanize).to eq('on or before 1980')
+      expect(EDTF.parse!('[..1980]').humanize).to eq('on or before 1980')
     end
 
     it 'returns a humanized open (after) exclusive set string' do
-      expect(Date.edtf('[1980..]').humanize).to eq('on or after 1980')
+      expect(EDTF.parse!('[1980..]').humanize).to eq('on or after 1980')
     end
 
     it 'returns a humanized open (before) inclusive set string' do
-      expect(Date.edtf('{..1980}').humanize).to eq('on and before 1980')
+      expect(EDTF.parse!('{..1980}').humanize).to eq('on and before 1980')
     end
 
     it 'returns a humanized open (after) inclusive set string' do
-      expect(Date.edtf('{1980..}').humanize).to eq('on and after 1980')
+      expect(EDTF.parse!('{1980..}').humanize).to eq('on and after 1980')
     end
   end
 
   context 'with an unknown value' do
     it 'returns a humanized unknown string' do
-      expect(Date.edtf('XXXX').humanize).to eq('unknown')
+      expect(EDTF.parse!('XXXX').humanize).to eq('unknown')
     end
   end
 end
