@@ -152,9 +152,17 @@ module Edtf
           def unspecified_year_span(date)
             strategy = Edtf::Humanize::Language.language_strategy
             case unspecified_year_kind(date)
-            when :decade then strategy::Decade.humanizer(epoch_of_year(EDTF::Decade, date.year))
-            when :century then strategy::Century.humanizer(epoch_of_year(EDTF::Century, date.year))
+            when :decade then strategy::Decade.humanizer(epoch_of_year(EDTF::Decade, written_year(date)))
+            when :century then strategy::Century.humanizer(epoch_of_year(EDTF::Century, written_year(date)))
             end
+          end
+
+          # edtf 5 can read years before 1 without a year 0 (year_zero: false), but
+          # stores them astronomically: '-007X' has year -69
+          def written_year(date)
+            return date.year unless date.respond_to?(:year_zero?) && !date.year_zero?
+
+            date.year.positive? ? date.year : date.year - 1
           end
 
           # edtf 5 builds decades and centuries from their leading digits (198,

@@ -201,6 +201,19 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF.parse!('-001X').humanize).to eq('10s BCE (year unknown)')
     end
 
+    # Without a year 0, edtf 5 stores -70 as -69, -100 as -99 and -1 as 0
+    it 'returns a humanized negative decade string without a year 0', :edtf5 do
+      expect(EDTF.parse!('-007X', year_zero: false).humanize).to eq('70s BCE (year unknown)')
+    end
+
+    it 'returns a humanized negative century string without a year 0', :edtf5 do
+      expect(EDTF.parse!('-01XX', year_zero: false).humanize).to eq('2nd century BCE (year unknown)')
+    end
+
+    it 'returns a humanized first century BCE string without a year 0', :edtf5 do
+      expect(EDTF.parse!('-00XX', year_zero: false).humanize).to eq('1st century BCE (year unknown)')
+    end
+
     it 'returns a humanized unspecified year string with month precision' do
       expect(EDTF.parse!('198X-05').humanize).to eq('May, 1980s (year unknown)')
     end

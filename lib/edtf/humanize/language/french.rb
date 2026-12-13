@@ -84,7 +84,7 @@ module Edtf
 
           # edtf 5 decades and centuries have no #year, and are never negative
           def first_year(endpoint)
-            endpoint.is_a?(::Date) ? endpoint.year : endpoint.begin.year
+            endpoint.is_a?(::Date) ? written_year(endpoint) : endpoint.begin.year
           end
 
           def decade_years(endpoint)

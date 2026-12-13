@@ -61,6 +61,12 @@ RSpec.describe Edtf::Humanize do
     it 'returns a humanized interval string between centuries' do
       expect(EDTF.parse!('19XX/20XX').humanize).to eq('Du XXe siècle au XXIe siècle')
     end
+
+    it 'returns a humanized interval string between negative decades without a year 0' do
+      expect(EDTF.parse!('-006X/-001X', year_zero: false).humanize).to eq(
+        'Des années 60 avant J.C. (année inconnue) aux années 10 avant J.C. (année inconnue)'
+      )
+    end
   end
 
   context 'with an open interval' do
