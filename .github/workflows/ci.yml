@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edtf: ['~> 4.1', '~> 5.0']
+        edtf: ['~> 3.3', '~> 4.1', '~> 5.0']
     env:
       EDTF_VERSION: ${{ matrix.edtf }}
     steps:
