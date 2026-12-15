@@ -14,18 +14,22 @@ module Edtf
           end
 
           def date_precision(date)
-            if date.respond_to? :precision
-              case date.precision
-              when :day # 2010-10-25
-                day_precision_format(date)
-              when :month # 2010-10
-                month_precision_format(date)
-              when :year # 2010
-                year_precision_format(date)
-              end
-            else
-              date
+            case known_precision(date)
+            when :day # 2010-10-25
+              day_precision_format(date)
+            when :month # 2010-10
+              month_precision_format(date)
+            when :year # 2010
+              year_precision_format(date)
             end
+          end
+
+          # edtf 5 adds no EDTF methods to plain Ruby dates, and its date-times
+          # have time precisions; show both as days, as with edtf 3 and 4
+          def known_precision(date)
+            return date.precision if date.respond_to?(:precision) && %i[year month day].include?(date.precision)
+
+            :day
           end
 
           # October 5, 1995
@@ -100,10 +104,12 @@ module Edtf
 
           # '198u' => 198x
           def apply_if_unspecified_year(date)
+            return Edtf::Humanize::Language.language_strategy::Unknown.humanizer(date) if unknown_year?(date)
+
             display = date_precision(date)
             if date.respond_to?(:unspecified?) && (date.unspecified? :year)
               year_substitute =
-                date.year_precision.edtf.gsub(
+                unspecified_year_edtf(date).gsub(
                   'u',
                   I18n.t('edtf.terms.unspecified_digit_substitute',
                          default: 'x')
@@ -113,6 +119,43 @@ module Edtf
               display.sub!(date.strftime('%Y'), year_substitute)
             end
             display
+          end
+
+          # edtf 5 parses 'XXXX' as a date with an unspecified year instead of
+          # an EDTF::Unknown
+          def unknown_year?(date)
+            date.respond_to?(:unspecified?) && date.unspecified?(:year) &&
+              known_precision(date) == :year && unspecified_year_digits(date).all?
+          end
+
+          # The year as written, with its unspecified digits: '197X'. edtf 3
+          # and 4 give it directly; edtf 5 only has the year and a bitmask.
+          def unspecified_year_edtf(date)
+            return date.year_precision.edtf if date.respond_to?(:year_precision)
+
+            year = written_year(date)
+            digits = format('%04d', year.abs).chars
+            unspecified_year_digits(date).each_with_index do |unspecified, index|
+              digits[index] = 'X' if unspecified
+            end
+            "#{'-' if year.negative?}#{digits.join}"
+          end
+
+          # edtf 3 and 4 list the year digits; edtf 5 marks them in a bitmask,
+          # one bit per digit from the left ('198X' => 0b1000)
+          def unspecified_year_digits(date)
+            unspecified = date.unspecified
+            return unspecified.year.map { |digit| digit == true } if unspecified.respond_to?(:year)
+
+            Array.new(4) { |digit| unspecified.to_i[digit] == 1 }
+          end
+
+          # edtf 5 can read years before 1 without a year 0 (year_zero: false), but
+          # stores them astronomically: '-007X' has year -69
+          def written_year(date)
+            return date.year unless date.respond_to?(:year_zero?) && !date.year_zero?
+
+            date.year.positive? ? date.year : date.year - 1
           end
 
           # Decades and centuries before year 0: '-001x' => 10s BCE

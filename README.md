@@ -6,6 +6,15 @@ The EDTF-humanize gem adds a humanize method to EDTF::Decade, EDTF::Century, EDT
 
 See the [edtf-ruby project's documentation](https://github.com/inukshuk/edtf-ruby) for details about supported EDTF string formats and other implementation details.
 
+### edtf 5
+
+edtf-humanize works with edtf 5, which has its own types instead of extending Ruby's `Date`:
+
+- Parse with `EDTF.parse`; edtf 5 removed `Date.edtf`, which the examples below use.
+- Inclusive sets (`{...}`) are `EDTF::List`, date-times are `EDTF::DateTime`, and `XXXX` is a date with an unknown year rather than an `EDTF::Unknown`. All of them humanize.
+- edtf 5 reads `197X` and `19XX` as a decade and a century, so they render as "1970s" and "1900s". To keep them as unknown years ("197X"), parse with `EDTF.parse('197X', centuries: false)`.
+- Seasons can also use the ISO 8601-2 codes 25 to 41. Codes 25 to 32 are the seasons of each hemisphere and render with the same names. Quarters, quadrimesters and semesters (33 to 41) render as the months they span, so `2001-33` is "January 2001 to March 2001".
+
 This gem is used in production by Duke University Library's [digital repository](https://gitlab.oit.duke.edu/ddr/ddr-xenon/) to transform date metadata stored as Extended Date Time Format (EDTF) strings into human readable strings for display.
 
 

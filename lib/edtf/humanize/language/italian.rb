@@ -11,7 +11,7 @@ module Edtf
 
           def humanizer(date)
             require 'roman'
-            "#{((date.year.abs / 100) + 1).to_roman}" \
+            "#{((date.begin.year.abs / 100) + 1).to_roman}" \
               "#{century_number_suffix}" \
               "#{century_sign_suffix(date)}"
           end
@@ -23,7 +23,7 @@ module Edtf
           end
 
           def century_sign_suffix(date)
-            return ' a. C.' if date.year.negative?
+            return ' a. C.' if date.begin.year.negative?
 
             ''
           end

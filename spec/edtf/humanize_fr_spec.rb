@@ -66,7 +66,7 @@ RSpec.describe Edtf::Humanize do
 
   context 'with an unspecified year iso date' do
     it 'returns a humanized unspecified year ISO date string' do
-      expect(EDTF.parse!('197u').humanize).to eq('197X')
+      expect(EDTF.parse!('197u', centuries: false).humanize).to eq('197X')
     end
   end
 
