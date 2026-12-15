@@ -133,16 +133,6 @@ module Edtf
               "#{apply_suffix_if_approximate(date)}"
           end
 
-          # edtf 5 interval ends can also be decades, centuries and seasons,
-          # which take the year wording, and date-times, which show as days
-          def wording_precision(date)
-            case date.precision
-            when :year, :month, :day then date.precision
-            when :decade, :century, :season then :year
-            else :day
-            end
-          end
-
           def interval_prefix(date)
             case wording_precision(date.from)
             when :year

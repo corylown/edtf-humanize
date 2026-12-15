@@ -7,15 +7,21 @@ module Edtf
         include Default
 
         module Century
+          include Default::Formats
+
           extend self
 
           def humanizer(date)
+            with_qualifiers(date, century_name(date))
+          end
+
+          private
+
+          def century_name(date)
             "#{RomanNumerals.to_roman((date.begin.year.abs / 100) + 1)}" \
               "#{century_number_suffix(date)}" \
               "#{century_sign_suffix(date)}"
           end
-
-          private
 
           def century_number_suffix(date)
             return 'er siècle' if (date.begin.year.abs / 100).zero?
@@ -77,7 +83,7 @@ module Edtf
                        "#{century} #{Century.humanizer(epoch_of_year(EDTF::Century, first_year(endpoint)))}"
                      when :millennium then "#{century} #{Millennium.humanizer(EDTF::Date.new(first_year(endpoint)))}"
                      end
-            annotate_unknown_parts(phrase, unknown_parts(endpoint)) if phrase
+            with_qualifiers(endpoint, annotate_unknown_parts(phrase, unknown_parts(endpoint))) if phrase
           end
 
           def span_endpoint?(endpoint)

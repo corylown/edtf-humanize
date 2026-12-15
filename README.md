@@ -80,7 +80,7 @@ edtf 5 reads `197X` and `19XX` as a decade and a century too. To read them as un
 | `19XX` | 20th century | 20th century (year unknown) |
 | `1985/199X` | 1985 to 1990s | 1985 to 1990s (year unknown) |
 
-edtf 5 has no decades or centuries before year 0, so `-007X` stays an unknown year: "70s BCE (year unknown)".
+With edtf 5, decades and centuries can also be approximate or uncertain: `198X~` is "circa 1980s". edtf 5 has none before year 0, so `-007X` stays an unknown year: "70s BCE (year unknown)".
 
 ### Seasons
 

@@ -17,6 +17,10 @@ RSpec.describe Edtf::Humanize do
     it 'returns a humanized BC decade string', :edtf4_or_earlier do
       expect(EDTF::Decade.new(-10).humanize).to eq('10er Jahre v. Chr.')
     end
+
+    it 'returns a humanized uncertain decade string', :edtf5 do
+      expect(EDTF.parse!('198X?').humanize).to eq('1980er Jahre ?')
+    end
   end
 
   context 'with a century' do
@@ -26,6 +30,10 @@ RSpec.describe Edtf::Humanize do
 
     it 'returns a humanized BC century string', :edtf4_or_earlier do
       expect(EDTF::Century.new(-100).humanize).to eq('2. Jahrhundert v. Chr.')
+    end
+
+    it 'returns a humanized approximate century string', :edtf5 do
+      expect(EDTF.parse!('19XX~').humanize).to eq('circa 20. Jahrhundert')
     end
   end
 

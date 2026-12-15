@@ -52,7 +52,7 @@ module Edtf
           def apply_prefix_if_approximate(date)
             return unless date.respond_to?(:approximate?) && date.approximate?
 
-            case date.precision
+            case wording_precision(date)
             when :year
               I18n.t('edtf.terms.approximate_date_prefix_year',
                      default: 'circa ')
@@ -70,7 +70,7 @@ module Edtf
             return '' unless date.respond_to?(:approximate?) &&
                              date.approximate?
 
-            case date.precision
+            case wording_precision(date)
             when :year
               I18n.t('edtf.terms.approximate_date_suffix_year', default: '')
             when :month
@@ -92,6 +92,26 @@ module Edtf
             return '' unless date.respond_to?(:uncertain?) && date.uncertain?
 
             I18n.t('edtf.terms.uncertain_date_prefix', default: '')
+          end
+
+          # edtf 5 decades and centuries can be approximate or uncertain:
+          # '198X~' => circa 1980s, '19XX?' => 20th century?
+          def with_qualifiers(date, text)
+            "#{apply_prefix_if_uncertain(date)}" \
+              "#{apply_prefix_if_approximate(date)}" \
+              "#{text}" \
+              "#{apply_suffix_if_approximate(date)}" \
+              "#{apply_suffix_if_uncertain(date)}"
+          end
+
+          # edtf 5 decades, centuries and seasons take the year wording, and
+          # its date-times show as days
+          def wording_precision(date)
+            case date.precision
+            when :year, :month, :day then date.precision
+            when :decade, :century, :season then :year
+            else :day
+            end
           end
 
           # '198X'       => 1980s (year unknown)

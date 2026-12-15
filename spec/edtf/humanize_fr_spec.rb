@@ -62,6 +62,22 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF.parse!('19XX/20XX').humanize).to eq('Du XXe siècle au XXIe siècle')
     end
 
+    it 'returns a humanized approximate decade string' do
+      expect(EDTF.parse!('198X~').humanize).to eq('Les années 1980 environ')
+    end
+
+    it 'returns a humanized uncertain century string' do
+      expect(EDTF.parse!('19XX?').humanize).to eq('XXe siècle?')
+    end
+
+    it 'returns a humanized interval string from an approximate decade' do
+      expect(EDTF.parse!('198X~/1995').humanize).to eq('Des années 1980 environ à 1995')
+    end
+
+    it 'returns a humanized interval string to an uncertain century' do
+      expect(EDTF.parse!('1985/20XX?').humanize).to eq('De 1985 au XXIe siècle?')
+    end
+
     it 'returns a humanized interval string between negative decades without a year 0' do
       expect(EDTF.parse!('-006X/-001X', year_zero: false).humanize).to eq(
         'Des années 60 avant J.C. (année inconnue) aux années 10 avant J.C. (année inconnue)'
