@@ -36,11 +36,11 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF.parse!('19xx').humanize).to eq('1900s')
     end
 
-    it 'returns a humanized BC century string' do
+    it 'returns a humanized BC century string', :edtf4_or_earlier do
       expect(EDTF::Century.new(-100).humanize).to eq('100s BCE')
     end
 
-    it 'returns a humanized BC decade string' do
+    it 'returns a humanized BC decade string', :edtf4_or_earlier do
       expect(EDTF::Decade.new(-10).humanize).to eq('10s BCE')
     end
   end
@@ -90,23 +90,23 @@ RSpec.describe Edtf::Humanize do
 
   context 'with an unspecified year iso date' do
     it 'returns a humanized unspecified year ISO date string' do
-      expect(EDTF.parse!('197u').humanize).to eq('197X')
+      expect(EDTF.parse!('197u', centuries: false).humanize).to eq('197X')
     end
 
     it 'returns a humanized unspecified year string for year 0' do
-      expect(EDTF.parse!('00XX').humanize).to eq('00XX')
+      expect(EDTF.parse!('00XX', centuries: false).humanize).to eq('00XX')
     end
 
     it 'returns a humanized unspecified year string for years 100-999' do
-      expect(EDTF.parse!('01XX').humanize).to eq('01XX')
+      expect(EDTF.parse!('01XX', centuries: false).humanize).to eq('01XX')
     end
 
     it 'returns a humanized unspecified year string for negative years' do
-      expect(EDTF.parse!('-01XX').humanize).to eq('-01XX')
+      expect(EDTF.parse!('-01XX', centuries: false).humanize).to eq('-01XX')
     end
 
     it 'returns a humanized unspecified year string with month precision' do
-      expect(EDTF.parse!('00XX-05').humanize).to eq('May 00XX')
+      expect(EDTF.parse!('00XX-05', centuries: false).humanize).to eq('May 00XX')
     end
   end
 
@@ -157,6 +157,68 @@ RSpec.describe Edtf::Humanize do
   context 'with an unknown value' do
     it 'returns a humanized unknown string' do
       expect(EDTF.parse!('uuuu').humanize).to eq('unknown')
+    end
+  end
+
+  context 'with types edtf 5 adds', :edtf5 do
+    it 'returns a humanized decade string for an unspecified year' do
+      expect(EDTF.parse!('197X').humanize).to eq('1970s')
+    end
+
+    it 'returns a humanized unknown string for a fully unspecified year' do
+      expect(EDTF.parse!('XXXX').humanize).to eq('unknown')
+    end
+
+    it 'returns a humanized unspecified year string with month precision' do
+      expect(EDTF.parse!('XXXX-05').humanize).to eq('May XXXX')
+    end
+
+    it 'returns a humanized negative unspecified year string without a year 0' do
+      expect(EDTF.parse!('-007X', centuries: false, year_zero: false).humanize).to eq('-007X')
+    end
+
+    it 'returns a humanized inclusive list string' do
+      expect(EDTF.parse!('{1667,1668}').humanize).to eq('1667 and 1668')
+    end
+
+    it 'returns a humanized set string with a decade' do
+      expect(EDTF.parse!('[196X,1972]').humanize).to eq('1960s or 1972')
+    end
+
+    it 'returns a humanized interval string between decades' do
+      expect(EDTF.parse!('196X/197X').humanize).to eq('1960s to 1970s')
+    end
+
+    it 'returns a humanized date-time string' do
+      expect(EDTF.parse!('2004-01-01T10:10:10Z').humanize).to eq('January 1, 2004')
+    end
+
+    it 'returns a humanized interval string from a date-time' do
+      expect(EDTF.parse!('2004-01-01T10:10:10Z/2005').humanize).to eq('January 1, 2004 to 2005')
+    end
+
+    it 'returns a humanized plain Ruby date string' do
+      expect(Date.new(2020, 1, 2).humanize).to eq('January 2, 2020')
+    end
+
+    it 'returns a humanized southern hemisphere season string' do
+      expect(EDTF.parse!('2001-29').humanize).to eq('spring 2001')
+    end
+
+    it 'returns the months of a quarter' do
+      expect(EDTF.parse!('2001-33').humanize).to eq('January 2001 to March 2001')
+    end
+
+    it 'returns the months of a semester' do
+      expect(EDTF.parse!('2001-40').humanize).to eq('January 2001 to June 2001')
+    end
+  end
+
+  context 'with a set with a range' do
+    it 'puts the open (after) prefix on the last date' do
+      expect(EDTF.parse!('[1667,1670..1672,1680..]').humanize).to(
+        eq('1667, 1670, 1671, 1672 or on or after 1680')
+      )
     end
   end
 end

@@ -20,7 +20,7 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF.parse!('19xx').humanize).to eq('20. Jahrhundert')
     end
 
-    it 'returns a humanized BC century string' do
+    it 'returns a humanized BC century string', :edtf4_or_earlier do
       expect(EDTF::Century.new(-100).humanize).to eq('2. Jahrhundert v. Chr.')
     end
   end
@@ -70,7 +70,7 @@ RSpec.describe Edtf::Humanize do
 
   context 'with an unspecified year iso date' do
     it 'returns a humanized unspecified year ISO date string' do
-      expect(EDTF.parse!('197u').humanize).to eq('197X')
+      expect(EDTF.parse!('197u', centuries: false).humanize).to eq('197X')
     end
   end
 
