@@ -38,7 +38,7 @@ module Edtf
           extend self
 
           def humanizer(date)
-            return super if [date.from, date.to].any?(Symbol)
+            return super unless known_date?(date.from) && known_date?(date.to)
             return super unless span_endpoint?(date.from) || span_endpoint?(date.to)
 
             "#{from_phrase(date)}#{to_phrase(date)}"
