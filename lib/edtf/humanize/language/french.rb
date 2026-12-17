@@ -30,8 +30,21 @@ module Edtf
           end
         end
 
-        # Decade and century endpoints contract the article with the
-        # preposition: '198X/199X' => Des années 1980 aux années 1990
+        module Millennium
+          include Default::Millennium
+
+          extend self
+
+          private
+
+          # 1 => Ier, 2 => IIe
+          def ordinal(number)
+            "#{RomanNumerals.to_roman(number)}#{number == 1 ? 'er' : 'e'}"
+          end
+        end
+
+        # Decade, century and millennium endpoints contract the article with
+        # the preposition: '198X/199X' => Des années 1980 aux années 1990
         module Interval
           include Default::Interval
 
@@ -62,6 +75,7 @@ module Edtf
                      when :decade then "#{decade} #{decade_years(endpoint)}"
                      when :century
                        "#{century} #{Century.humanizer(epoch_of_year(EDTF::Century, first_year(endpoint)))}"
+                     when :millennium then "#{century} #{Millennium.humanizer(EDTF::Date.new(first_year(endpoint)))}"
                      end
             annotate_unknown_parts(phrase, unknown_parts(endpoint)) if phrase
           end

@@ -58,6 +58,8 @@ Parse an EDTF string with `EDTF.parse` and call `humanize` on the result. (`Date
 | `1990-XX` | 1990 (month unknown) |
 | `1990-05-XX` | May 1990 (day unknown) |
 
+edtf 5 also reads unspecified digits elsewhere in the year. The leftmost one sets the span, so `1X99` is "2nd millennium (year unknown)" and `19X5` "20th century (year unknown)". When the first digit is unspecified, so is the whole year: `XXXX-05` is "May (year unknown)".
+
 ### Decades and centuries
 
 | EDTF | `humanize` |

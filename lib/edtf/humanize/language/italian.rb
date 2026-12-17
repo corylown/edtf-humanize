@@ -27,6 +27,18 @@ module Edtf
             ''
           end
         end
+
+        module Millennium
+          include Default::Millennium
+
+          extend self
+
+          private
+
+          def ordinal(number)
+            RomanNumerals.to_roman(number)
+          end
+        end
       end
     end
   end

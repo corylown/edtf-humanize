@@ -18,6 +18,7 @@ module Edtf
     require 'edtf/humanize/language/default/formats'
     require 'edtf/humanize/language/default/decade'
     require 'edtf/humanize/language/default/century'
+    require 'edtf/humanize/language/default/millennium'
     require 'edtf/humanize/language/default/season'
     require 'edtf/humanize/language/default/interval'
     require 'edtf/humanize/language/default/set'

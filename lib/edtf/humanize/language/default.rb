@@ -5,6 +5,7 @@ module Edtf
     module Language
       module Default
         include Century
+        include Millennium
         include Decade
         include Interval
         include IsoDate

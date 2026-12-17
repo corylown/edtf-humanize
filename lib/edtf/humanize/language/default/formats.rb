@@ -104,11 +104,11 @@ module Edtf
             annotate_unknown_parts(date_with_unspecified_year(date), unknown_parts(date))
           end
 
-          # edtf 5 parses 'XXXX' as a date with an unspecified year instead of
-          # an EDTF::Unknown
+          # 'XXXX', 'X999' => unknown. edtf 5 parses them as dates with an
+          # unspecified year instead of an EDTF::Unknown
           def unknown_year?(date)
             date.respond_to?(:unspecified?) && date.unspecified?(:year) &&
-              known_precision(date) == :year && unspecified_year_digits(date).all?
+              known_precision(date) == :year && unspecified_year_digits(date).first
           end
 
           # '1990-XX' has month precision, but only the year is known
@@ -126,6 +126,7 @@ module Edtf
           def date_with_unspecified_year(date)
             display = date_precision(date)
             return display unless date.respond_to?(:unspecified?) && date.unspecified?(:year)
+            return date_without_year(date) if unspecified_year_digits(date).first
 
             span = unspecified_year_span(date)
             return display unless span
@@ -146,15 +147,35 @@ module Edtf
                    default: "#{month}, #{span}")
           end
 
-          # A year with unspecified trailing digits is one unknown year within a
-          # decade or century, not the whole span. edtf only parses unspecified
-          # digits at the end of the year.
+          # 'XXXX-05' => May, 'XXXX-05-12' => May 12
+          def date_without_year(date)
+            format = if known_precision(date) == :day
+                       I18n.t('edtf.formats.day_precision_strftime_format', default: '%B %-d, %Y')
+                     else
+                       I18n.t('edtf.formats.month_precision_strftime_format', default: '%B %Y')
+                     end
+            I18n.localize(date, format: format.gsub(/[\s,]*%-?Y[\s,]*/, ' ').strip)
+          end
+
+          # A year with unspecified digits is one unknown year within a decade,
+          # century or millennium, not the whole span. The leftmost unspecified
+          # digit sets the span: '19X5' => 20th century
           def unspecified_year_span(date)
             strategy = Edtf::Humanize::Language.language_strategy
             case unspecified_year_kind(date)
-            when :decade then strategy::Decade.humanizer(epoch_of_year(EDTF::Decade, written_year(date)))
-            when :century then strategy::Century.humanizer(epoch_of_year(EDTF::Century, written_year(date)))
+            when :decade then strategy::Decade.humanizer(epoch_of_year(EDTF::Decade, span_start_year(date, 10)))
+            when :century then strategy::Century.humanizer(epoch_of_year(EDTF::Century, span_start_year(date, 100)))
+            # Only edtf 5 parses these, and it has no millennium class
+            when :millennium then strategy::Millennium.humanizer(EDTF::Date.new(span_start_year(date, 1000)))
             end
+          end
+
+          # '19X5' => 1900, '-19X5' => -1900; '-00XX' stays -1, as 0 would
+          # lose the BCE sign
+          def span_start_year(date, span_size)
+            year = written_year(date)
+            start = year - year.remainder(span_size)
+            start.zero? && year.negative? ? year : start
           end
 
           # edtf 5 can read years before 1 without a year 0 (year_zero: false), but
@@ -174,11 +195,13 @@ module Edtf
             EDTF::Date.new(year)
           end
 
-          # '198X' => :decade, '19XX' => :century
+          # '198X' => :decade, '19XX' => :century, '1XXX' => :millennium,
+          # '19X5' => :century
           def unspecified_year_kind(date)
-            case unspecified_year_digits(date)
-            when [false, false, false, true] then :decade
-            when [false, false, true, true] then :century
+            case unspecified_year_digits(date).index(true)
+            when 1 then :millennium
+            when 2 then :century
+            when 3 then :decade
             end
           end
 
