@@ -74,6 +74,16 @@ RSpec.describe Edtf::Humanize do
     end
   end
 
+  context 'with unspecified digits elsewhere in the year', :edtf5 do
+    it 'returns a humanized interval string with the year as written' do
+      expect(EDTF.parse!('1X99/2000').humanize).to eq('1X99 - 2000')
+    end
+
+    it 'returns a humanized interval string with an unknown year and a month' do
+      expect(EDTF.parse!('XXXX-05/2000').humanize).to eq('Mai XXXX - 2000')
+    end
+  end
+
   context 'with a season' do
     it 'returns a humanized season string' do
       expect(EDTF.parse!('1975-22').humanize).to eq('Sommer 1975')

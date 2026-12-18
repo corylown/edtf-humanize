@@ -171,15 +171,19 @@ module Edtf
 
           # '198u/199u' => 1980s to 1990s
           def apply_if_unspecified_year(date)
-            return Edtf::Humanize::Language.language_strategy::Unknown.humanizer(date) if unknown_year?(date)
+            return super unless trailing_unspecified_year?(date)
 
-            if date.respond_to?(:unspecified?) && date.unspecified?(:year)
-              return "#{date_precision(date)}" \
-                     "#{I18n.t('edtf.terms.interval_unspecified_suffix',
-                               default: 's')}"
-            end
+            "#{date_precision(date)}" \
+              "#{I18n.t('edtf.terms.interval_unspecified_suffix',
+                        default: 's')}"
+          end
 
-            date_precision(date)
+          # '198X' and '19XX' => true; '1XXX', '1X99' and 'XXXX-05' (edtf 5) => false
+          def trailing_unspecified_year?(date)
+            return false unless date.respond_to?(:unspecified?) && date.unspecified?(:year)
+
+            digits = unspecified_year_digits(date)
+            digits.first(2).none? && digits.last
           end
         end
       end

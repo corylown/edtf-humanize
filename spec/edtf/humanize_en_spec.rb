@@ -49,6 +49,10 @@ RSpec.describe Edtf::Humanize do
     it 'returns a humanized interval string' do
       expect(EDTF.parse!('1970/1980').humanize).to eq('1970 to 1980')
     end
+
+    it 'returns a humanized interval string between unspecified years' do
+      expect(EDTF.parse!('198u/199u', centuries: false).humanize).to eq('1980s to 1990s')
+    end
   end
 
   context 'with an open interval' do
@@ -107,6 +111,16 @@ RSpec.describe Edtf::Humanize do
 
     it 'returns a humanized unspecified year string with month precision' do
       expect(EDTF.parse!('00XX-05', centuries: false).humanize).to eq('May 00XX')
+    end
+  end
+
+  context 'with unspecified digits elsewhere in the year', :edtf5 do
+    it 'returns a humanized interval string with the year as written' do
+      expect(EDTF.parse!('1X99/2000').humanize).to eq('1X99 to 2000')
+    end
+
+    it 'returns a humanized interval string with an unknown year and a month' do
+      expect(EDTF.parse!('XXXX-05/2000').humanize).to eq('May XXXX to 2000')
     end
   end
 
