@@ -81,6 +81,14 @@ RSpec.describe Edtf::Humanize do
     it 'returns a humanized unspecified year string for negative centuries' do
       expect(EDTF.parse!('-01XX').humanize).to eq('100s BCE (year unknown)')
     end
+
+    it 'returns a humanized century string when known digits follow', :edtf5 do
+      expect(EDTF.parse!('19X5').humanize).to eq('1900s (year unknown)')
+    end
+
+    it 'returns a humanized unspecified year in a millennium string', :edtf5 do
+      expect(EDTF.parse!('1XXX').humanize).to eq('2nd millennium (year unknown)')
+    end
   end
 
   context 'with an interval' do
@@ -246,6 +254,48 @@ RSpec.describe Edtf::Humanize do
 
     it 'returns a humanized unspecified year string in a set' do
       expect(EDTF.parse!('[198X,1990]', centuries: false).humanize).to eq('1980s (year unknown) or 1990')
+    end
+  end
+
+  context 'with unspecified digits elsewhere in the year', :edtf5 do
+    it 'returns a humanized unspecified year in a millennium string' do
+      expect(EDTF.parse!('1XXX').humanize).to eq('2nd millennium (year unknown)')
+    end
+
+    it 'returns a humanized millennium string when known digits follow' do
+      expect(EDTF.parse!('1X99').humanize).to eq('2nd millennium (year unknown)')
+    end
+
+    it 'returns a humanized century string when known digits follow' do
+      expect(EDTF.parse!('19X5').humanize).to eq('20th century (year unknown)')
+    end
+
+    it 'returns a humanized unspecified year string for negative millennia' do
+      expect(EDTF.parse!('-1XXX').humanize).to eq('2nd millennium BCE (year unknown)')
+    end
+
+    it 'returns a humanized first millennium BCE string without a year 0' do
+      expect(EDTF.parse!('-0XXX', year_zero: false).humanize).to eq('1st millennium BCE (year unknown)')
+    end
+
+    it 'returns a humanized unknown string when the first digit is unspecified' do
+      expect(EDTF.parse!('X999').humanize).to eq('unknown')
+    end
+
+    it 'returns a humanized unknown year string with month precision' do
+      expect(EDTF.parse!('XXXX-05').humanize).to eq('May (year unknown)')
+    end
+
+    it 'returns a humanized unknown year string with day precision' do
+      expect(EDTF.parse!('XXXX-05-12').humanize).to eq('May 12 (year unknown)')
+    end
+
+    it 'returns a humanized unspecified year in a millennium string with month precision' do
+      expect(EDTF.parse!('1XXX-05').humanize).to eq('May, 2nd millennium (year unknown)')
+    end
+
+    it 'returns a humanized interval string from a millennium' do
+      expect(EDTF.parse!('1XXX/2000').humanize).to eq('2nd millennium (year unknown) to 2000')
     end
   end
 

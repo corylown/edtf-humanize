@@ -146,6 +146,32 @@ RSpec.describe Edtf::Humanize do
     end
   end
 
+  context 'with unspecified digits elsewhere in the year', :edtf5 do
+    it 'returns a humanized unspecified year in a millennium string' do
+      expect(EDTF.parse!('1XXX').humanize).to eq('IIe millénaire (année inconnue)')
+    end
+
+    it 'returns a humanized unspecified year in the first millennium string' do
+      expect(EDTF.parse!('0XXX').humanize).to eq('Ier millénaire (année inconnue)')
+    end
+
+    it 'returns a humanized unspecified year string for negative millennia' do
+      expect(EDTF.parse!('-1XXX').humanize).to eq('IIe millénaire avant J.C. (année inconnue)')
+    end
+
+    it 'returns a humanized unknown year string with month precision' do
+      expect(EDTF.parse!('XXXX-05').humanize).to eq('Mai (année inconnue)')
+    end
+
+    it 'returns a humanized unknown year string with day precision' do
+      expect(EDTF.parse!('XXXX-05-12').humanize).to eq('12 Mai (année inconnue)')
+    end
+
+    it 'returns a humanized interval string from a millennium' do
+      expect(EDTF.parse!('1XXX/2000').humanize).to eq('Du IIe millénaire (année inconnue) à 2000')
+    end
+  end
+
   context 'with an unspecified month or day' do
     it 'returns a humanized string with an unspecified month' do
       expect(EDTF.parse!('1990-XX').humanize).to eq('1990 (mois inconnu)')
