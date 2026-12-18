@@ -45,6 +45,28 @@ RSpec.describe Edtf::Humanize do
     end
   end
 
+  context 'with an unknown year as an interval end', :edtf5 do
+    it 'returns a humanized unknown start string' do
+      expect(EDTF.parse!('XXXX/1970').humanize).to eq("date inconnue jusqu'en 1970")
+    end
+
+    it 'returns a humanized unknown end string' do
+      expect(EDTF.parse!('1970/XXXX').humanize).to eq('1970 à date inconnue')
+    end
+
+    it 'returns a humanized unknown start string next to a decade' do
+      expect(EDTF.parse!('XXXX/199X').humanize).to eq(EDTF.parse!('/199X').humanize)
+    end
+  end
+
+  context 'with an interval without dates', :edtf5 do
+    %w[/ ../.. ../ /.. XXXX/XXXX XXXX/..].each do |edtf|
+      it "returns a humanized unknown string for #{edtf}" do
+        expect(EDTF.parse!(edtf).humanize).to eq('Inconnue')
+      end
+    end
+  end
+
   context 'with an approximate interval'
   it 'returns a humanized approximate interval string' do
     expect(EDTF.parse!('1970~/1980~').humanize).to(
