@@ -7,15 +7,21 @@ module Edtf
         include Default
 
         module Century
+          include Default::Formats
+
           extend self
 
           def humanizer(date)
+            with_qualifiers(date, century_name(date))
+          end
+
+          private
+
+          def century_name(date)
             "#{(date.begin.year.abs / 100) + 1}." \
               "#{century_number_suffix}" \
               "#{century_sign_suffix(date)}"
           end
-
-          private
 
           def century_number_suffix
             ' Jahrhundert'

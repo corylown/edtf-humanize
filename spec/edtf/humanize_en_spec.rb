@@ -74,6 +74,10 @@ RSpec.describe Edtf::Humanize do
       expect(EDTF::Century.new(-100).humanize).to eq('100s BCE')
     end
 
+    it 'returns a humanized approximate century string', :edtf5 do
+      expect(EDTF.parse!('19XX~').humanize).to eq('circa 1900s')
+    end
+
     it 'returns a humanized unspecified year string for negative decades' do
       expect(EDTF.parse!('-001X').humanize).to eq('10s BCE (year unknown)')
     end
@@ -132,6 +136,26 @@ RSpec.describe Edtf::Humanize do
 
     it 'returns a humanized set string with a decade' do
       expect(EDTF.parse!('[198X,1990]').humanize).to eq('1980s or 1990')
+    end
+
+    it 'returns a humanized approximate decade string' do
+      expect(EDTF.parse!('198X~').humanize).to eq('circa 1980s')
+    end
+
+    it 'returns a humanized uncertain century string' do
+      expect(EDTF.parse!('19XX?').humanize).to eq('20th century?')
+    end
+
+    it 'returns a humanized uncertain and approximate decade string' do
+      expect(EDTF.parse!('198X%').humanize).to eq('circa 1980s?')
+    end
+
+    it 'returns a humanized interval string from an approximate decade' do
+      expect(EDTF.parse!('198X~/1995').humanize).to eq('circa 1980s to 1995')
+    end
+
+    it 'returns a humanized set string with an uncertain decade' do
+      expect(EDTF.parse!('[198X?,1990]').humanize).to eq('1980s? or 1990')
     end
   end
 

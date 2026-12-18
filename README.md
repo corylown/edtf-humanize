@@ -52,11 +52,11 @@ Parse an EDTF string with `EDTF.parse` and call `humanize` on the result. (`Date
 
 | EDTF | `humanize` |
 |---|---|
-| `198X` | 1980s (year unknown) |
-| `19XX` | 20th century (year unknown) |
 | `198X-05` | May, 1980s (year unknown) |
 | `1990-XX` | 1990 (month unknown) |
 | `1990-05-XX` | May 1990 (day unknown) |
+
+A year on its own, such as `198X`, renders differently depending on the edtf version: see [Decades and centuries](#decades-and-centuries).
 
 edtf 5 also reads unspecified digits elsewhere in the year. The leftmost one sets the span, so `1X99` is "2nd millennium (year unknown)" and `19X5` "20th century (year unknown)". When the first digit is unspecified, so is the whole year: `XXXX-05` is "May (year unknown)".
 
@@ -67,12 +67,20 @@ edtf 5 also reads unspecified digits elsewhere in the year. The leftmost one set
 | `197x` | 1970s |
 | `19xx` | 20th century |
 
-A lowercase `x` and an uppercase `X` mean different things:
+With edtf 3 and 4, a lowercase `x` and an uppercase `X` mean different things:
 
 - **`197x` is a decade:** the whole span, 1970 through 1979. edtf-ruby parses it as an `EDTF::Decade` (`19xx` as an `EDTF::Century`).
 - **`197X` is one unknown year:** a single year whose last digit isn't known. edtf-ruby parses it as a `Date` with an unspecified digit, so it renders as "1970s (year unknown)".
 
-edtf 5 reads `197X` and `19XX` as a decade and a century too, so they render as "1970s" and "20th century". To read them as unknown years, parse with `EDTF.parse('197X', centuries: false)`.
+edtf 5 reads `197X` and `19XX` as a decade and a century too. To read them as unknown years, parse with `EDTF.parse('197X', centuries: false)`.
+
+| EDTF | edtf 5 | edtf 3 and 4 |
+|---|---|---|
+| `197X` | 1970s | 1970s (year unknown) |
+| `19XX` | 20th century | 20th century (year unknown) |
+| `1985/199X` | 1985 to 1990s | 1985 to 1990s (year unknown) |
+
+With edtf 5, decades and centuries can also be approximate or uncertain: `198X~` is "circa 1980s". edtf 5 has none before year 0, so `-007X` stays an unknown year: "70s BCE (year unknown)".
 
 ### Seasons
 
@@ -89,7 +97,6 @@ edtf 5 also parses the ISO 8601-2 codes 25 to 41. Codes 25 to 32 are the seasons
 |---|---|
 | `1981/1985` | 1981 to 1985 |
 | `1984~/2004-06` | circa 1984 to June 2004 |
-| `1985/199X` | 1985 to 1990s (year unknown) |
 | `1990-XX/1991` | 1990 (month unknown) to 1991 |
 | `1980/open` | since 1980 |
 | `unknown/1980` | unknown date to 1980 |
@@ -117,8 +124,10 @@ Output follows the current `I18n.locale`. The supported locales are `:en`, `:fr`
 |---|---|
 | `1975-24` | hiver 1975 |
 | `20xx` | XXIe siècle |
-| `198X` | Les années 1980 (année inconnue) |
-| `198X/199X` | Des années 1980 (année inconnue) aux années 1990 (année inconnue) |
+| `197x` | Les années 1970 |
+| `1990-XX/1991` | De 1990 (mois inconnu) à 1991 |
+
+Intervals between decades or centuries contract the article: with edtf 5, `198X/199X` is "Des années 1980 aux années 1990". With edtf 3 and 4, each end also carries "(année inconnue)".
 
 ### Setting the locale
 

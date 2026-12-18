@@ -11,6 +11,12 @@ module Edtf
 
           # '199x' => 1990s, '-001x' => 10s BCE
           def humanizer(date)
+            with_qualifiers(date, decade_name(date))
+          end
+
+          private
+
+          def decade_name(date)
             "#{I18n.t('edtf.terms.decade_prefix', default: '')}" \
               "#{date.begin.year.abs}" \
               "#{I18n.t('edtf.terms.decade_suffix', default: 's')}" \
