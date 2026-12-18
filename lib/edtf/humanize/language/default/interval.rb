@@ -10,9 +10,11 @@ module Edtf
           extend self
 
           def humanizer(date)
-            if date.from == :open || date.to == :open
+            if [date.from, date.to].none? { |endpoint| known_date?(endpoint) }
+              Edtf::Humanize::Language.language_strategy::Unknown.humanizer(date)
+            elsif date.from == :open || date.to == :open
               open_interval(date)
-            elsif date.from == :unknown || date.to == :unknown
+            elsif !known_date?(date.from) || !known_date?(date.to)
               unknown_interval(date)
             else
               "#{interval_prefix(date)}" \
@@ -71,13 +73,18 @@ module Edtf
           end
 
           def unknown_interval(date)
-            if date.from == :unknown
+            if known_date?(date.to)
               unknown_start_interval(formatted_date: formatted_date(date.to),
                                      precision: wording_precision(date.to))
-            elsif date.to == :unknown
+            else
               unknown_end_interval(formatted_date: formatted_date(date.from),
                                    precision: wording_precision(date.from))
             end
+          end
+
+          # 1980 => true; open, unknown and XXXX (edtf 5) => false
+          def known_date?(endpoint)
+            !endpoint.is_a?(Symbol) && !unknown_year?(endpoint)
           end
 
           # unknown/1980 => unknown year to 1980
